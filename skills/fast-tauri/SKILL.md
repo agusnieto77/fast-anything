@@ -58,6 +58,18 @@ A Tauri WebView is not Node: do not run fast-anything against a desktop executab
 
 Rank hotspots by their share of the relevant end-to-end journey, frequency, user impact, risk and effort. Upstream's 2% rule is a heuristic for ports, not a universal exclusion threshold; a rare severe stall or memory leak may be important. Use Amdahl's law to bound potential speedup only when the measured fraction and assumptions are valid. Identify cheaper solutions first: unnecessary recomputation, algorithmic complexity, indexes, batching, payloads, allocations, cancellation, or worker limits. Prefer existing dependencies and mechanisms. Discard suggestions with no demonstrated issue or plausible material gain.
 
+### Calibration-informed checks
+
+The public Windows/Linux calibration lab demonstrates why these checks matter, not that a particular product has these bottlenecks. Treat them as hypotheses to investigate, never as automatic recommendations:
+
+- **Algorithms first:** compare asymptotic complexity and existing data structures before moving code across languages.
+- **IPC:** count sequential round-trips per user action and measure payload sizes; compare batching, bounded concurrency and existing caching where appropriate. Preserve error semantics, ordering, cancellation and progress. Measure peak resources and realistic payloads; do not infer a universal speedup from a synthetic checksum benchmark.
+- **Rust:** identify expensive clones, buffer copies and repeated allocations using evidence. Compare kernel timings with user-visible journey timings and measure memory/allocations separately; borrowing is not automatically faster or appropriate.
+- **SQLite:** inspect actual query plans and workload selectivity. Assess index creation, disk space and write/transaction costs before proposing an index.
+- **WebView:** compare initial rendering, scrolling, input latency and navigation separately. Pagination changes interaction; evaluate virtualization when continuous navigation matters. A forced layout read plus requestAnimationFrame is not a paint or input-latency measurement.
+- **Concurrency:** report elapsed time and responsiveness independently; preserve observed stalls and outliers. Node heartbeat measurements are not native WebView latency.
+- **Controls:** include an unchanged negative control in calibration and report inconclusive effects without claiming improvement. Retain raw samples, environment and lockfile identity.
+
 ## 6. Only with separate implementation authorization
 
 Use a disposable branch/copy, one change at a time. Preserve original behavior, especially Unicode, UTF-16 vs Unicode scalar semantics, ordering, offsets, null/error cases, precision, side effects and cancellation. Capture safe representative fixtures, independent held-out cases and edge cases before changing code. Do not edit expected results to make tests pass; existing behavior may itself be buggy, so document any separately authorized semantic correction. Use native tests for Rust and upstream's port/verify loop only for supported functions. Never force enable. Validate functional and end-to-end behavior before retaining any change.
