@@ -62,7 +62,7 @@ Rank hotspots by their share of the relevant end-to-end journey, frequency, user
 
 The public Windows/Linux calibration lab demonstrates why these checks matter, not that a particular product has these bottlenecks. Treat them as hypotheses to investigate, never as automatic recommendations:
 
-- **Algorithms first:** compare asymptotic complexity and existing data structures before moving code across languages.
+- **Algorithms first:** compare asymptotic complexity and existing data structures before moving code across languages. In an authorized experiment, compare an efficient implementation in the original language against the native port using the same workload, interleaved whole-journey timings and functional tests. If the port offers no demonstrated material benefit over that stronger baseline, prefer the simpler implementation unless other measured requirements justify the port.
 - **IPC:** count sequential round-trips per user action and measure payload sizes; compare batching, bounded concurrency and existing caching where appropriate. Preserve error semantics, ordering, cancellation and progress. Measure peak resources and realistic payloads; do not infer a universal speedup from a synthetic checksum benchmark.
 - **Rust:** identify expensive clones, buffer copies and repeated allocations using evidence. Compare kernel timings with user-visible journey timings and measure memory/allocations separately; borrowing is not automatically faster or appropriate.
 - **SQLite:** inspect actual query plans and workload selectivity. Assess index creation, disk space and write/transaction costs before proposing an index.
@@ -73,6 +73,8 @@ The public Windows/Linux calibration lab demonstrates why these checks matter, n
 ## 6. Only with separate implementation authorization
 
 Use a disposable branch/copy, one change at a time. Preserve original behavior, especially Unicode, UTF-16 vs Unicode scalar semantics, ordering, offsets, null/error cases, precision, side effects and cancellation. Capture safe representative fixtures, independent held-out cases and edge cases before changing code. Do not edit expected results to make tests pass; existing behavior may itself be buggy, so document any separately authorized semantic correction. Use native tests for Rust and upstream's port/verify loop only for supported functions. Never force enable. Validate functional and end-to-end behavior before retaining any change.
+
+Before timing native candidates, isolate variant build directories; retain source, lockfile, toolchain and binary hashes; verify the loaded module/library path and reject identical artifacts for supposedly distinct variants. Check boundary semantics independently of upstream verification (e.g. isolated Python Unicode surrogates can fail conversion to Rust String). Do not weaken the domain silently. Use a fast-variant noise control as well as an original control when comparing small differences between fast implementations.
 
 Measure original A/A noise and original/candidate A/B in interleaved repeated runs, under equivalent settings and workload. Compare both per-function and whole-journey impact, resource use and concurrency. Reject changes within noise, regressions, unjustified complexity or platform/packaging failures. Preserve rollback and user approval before merging, publishing or deploying. See protocol for the minimum evidence.
 
