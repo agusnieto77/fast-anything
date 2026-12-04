@@ -1,0 +1,10 @@
+{
+  "identifier": "main-local",
+  "description": "Local synthetic benchmark window only",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}
