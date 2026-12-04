@@ -31,6 +31,12 @@ check = r"""
 import json, random, workload
 f = workload.ordered_unique
 native = f.__module__ == 'fa_workload_ordered_unique'
+if native:
+    import sys
+    from pathlib import Path
+    actual = Path(sys.modules[f.__module__].__file__).resolve()
+    expected = Path(".fast/lib/fa_workload_ordered_unique.pyd").resolve()
+    assert actual == expected, (str(actual), str(expected))
 assert native == EXPECT_NATIVE, (f.__module__, EXPECT_NATIVE)
 def oracle(xs):
     out=[]
@@ -78,6 +84,11 @@ for k,folder in folders.items():
     print(k,data,flush=True)
 if len({v["app_sha256"] for v in provenance.values()}) != 1:
     raise RuntimeError("app.py differs across variants")
+
+if provenance["B"]["native_sha256"] == provenance["D"]["native_sha256"]:
+    raise RuntimeError("B and D have identical native binaries; rebuild in independent fresh project directories before timing")
+if (root/"factorial-results.json").exists():
+    raise FileExistsError(root/"factorial-results.json")
 
 def measure(label):
     folder=folders[label[0]]
