@@ -46,8 +46,8 @@ const expected=ids.map(id=>(Math.imul(id,1664525)+1013904223)>>>0);
 async function nativeSuite(){
   if(!native)throw Error('Native Tauri IPC not available');
   const ipc=await bench('IPC_sequential_vs_batch',async()=>{const value=[];for(const id of ids)value.push(await native('checksum_one',{id}));return {value,calls:ids.length};},async()=>({value:await native('checksum_batch',{ids}),calls:1}),r=>equal(r.value,expected));
-  const reference=(await native('allocation_workload',{copy:false}))[0];
-  const run=async copy=>{const [value,kernel_us]=await native('allocation_workload',{copy});return {value,kernel_us};};
+  const reference=4290772992; // independent arithmetic oracle: 8 * sum(0..1048575) mod 2^32
+  const run=async copy=>{const [value,kernel_us]=await native('allocation_workload',{copy});if(!Number.isSafeInteger(kernel_us)||kernel_us<0)throw Error('Invalid kernel timing');return {value,kernel_us};};
   const alloc=await bench('Rust_clone_vs_borrow',()=>run(true),()=>run(false),r=>equal(r.value,reference));
   return [ipc,alloc];
 }
